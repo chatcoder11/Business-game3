@@ -1,0 +1,121 @@
+business-game-risk/
+│
+├── index.html      ← main game file
+├── assets/
+│    └── styles.css (optional external stylesheet)
+└── README.md       ← project info
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Game – Risk Style</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header><h1>Business Game 🌍 – Risk Style</h1></header>
+<div id="map-container">
+<svg viewBox="0 0 800 400">
+<!-- Territories -->
+<polygon class="territory" id="north-america" points="50,50 250,50 250,200 50,200" />
+<polygon class="territory" id="europe" points="400,50 550,50 550,200 400,200" />
+<polygon class="territory" id="middle-east" points="600,150 700,150 700,250 600,250" />
+<polygon class="territory" id="asia" points="650,50 780,50 780,180 650,180" />
+
+<!-- Cities -->
+<g class="city" data-name="New York 🇺🇸" data-bonus="Finance hub" data-icon="💳">
+<circle cx="150" cy="100" r="8"/></g>
+<g class="city" data-name="Los Angeles 🇺🇸" data-bonus="Entertainment" data-icon="🎬">
+<circle cx="100" cy="160" r="8"/></g>
+<g class="city" data-name="London 🇬🇧" data-bonus="Finance" data-icon="💳">
+<circle cx="450" cy="100" r="8"/></g>
+<g class="city" data-name="Paris 🇫🇷" data-bonus="Tourism" data-icon="🍔">
+<circle cx="500" cy="120" r="8"/></g>
+<g class="city" data-name="Dubai 🇦🇪" data-bonus="Luxury market" data-icon="🍔">
+<circle cx="650" cy="200" r="8"/></g>
+<g class="city" data-name="Tokyo 🇯🇵" data-bonus="Tech hub" data-icon="🌐">
+<circle cx="700" cy="100" r="8"/></g>
+<g class="city" data-name="Mumbai 🇮🇳" data-bonus="Industrial" data-icon="🚗">
+<circle cx="680" cy="150" r="8"/></g>
+</svg>
+
+<div id="tooltip" class="tooltip"></div>
+<div id="bottom-bar">💰 Cash: $1000 | 📈 Profit: $0</div>
+<div id="store-panel"></div>
+</div>
+
+<script>
+let cash=1000, profit=0;
+const tooltip=document.getElementById('tooltip');
+const storePanel=document.getElementById('store-panel');
+const bottomBar=document.getElementById('bottom-bar');
+const cities=document.querySelectorAll('.city');
+let stores=[];
+
+// Tooltip and city click
+cities.forEach(city=>{
+  city.addEventListener('mouseenter', e=>{
+    tooltip.innerHTML=`<b>${city.dataset.name}</b><br>Bonus: ${city.dataset.bonus}<br>Category: ${city.dataset.icon}`;
+    tooltip.style.display='block';
+  });
+  city.addEventListener('mousemove', e=>{
+    tooltip.style.left=e.pageX+10+'px';
+    tooltip.style.top=e.pageY+10+'px';
+  });
+  city.addEventListener('mouseleave', e=>{tooltip.style.display='none';});
+  city.addEventListener('click', e=>{ showStorePanel(city); });
+});
+
+// Show store panel
+function showStorePanel(city){
+  storePanel.style.display='block';
+  storePanel.innerHTML=`
+  <h3>${city.dataset.name}</h3>
+  <p>Bonus: ${city.dataset.bonus}</p>
+  <p>Category: ${city.dataset.icon}</p>
+  <button onclick="buyStore('${city.dataset.name}','${city.dataset.icon}')">Buy Store ($200)</button>
+  <hr>
+  <h4>Owned Stores</h4>
+  ${stores.map(s=>`<p>${s.name} (${s.icon}) – Employee: ${s.employee} – Manager: ${s.manager}</p>`).join('') || '<p>No stores yet</p>'}
+  `;
+}
+
+// Buy store
+function buyStore(name,icon){
+  if(cash<200){alert('Not enough cash!'); return;}
+  cash-=200; profit+=10;
+  stores.push({name:name,icon:icon,employee:'None',manager:'None'});
+  updateBar();
+  showStorePanel({dataset:{name:name,bonus:'',icon:icon}});
+}
+
+// Update bar
+function updateBar(){
+  bottomBar.innerText=`💰 Cash: $${cash} | 📈 Profit: $${profit}`;
+}
+
+// Simulate profit over time
+setInterval(()=>{
+  let profitIncrement=stores.length*5;
+  profit+=profitIncrement;
+  cash+=profitIncrement;
+  updateBar();
+},5000);
+</script>
+</body>
+</html>
+body { margin:0; font-family:Arial,sans-serif; overflow:hidden; background:#cce7ff; }
+header { text-align:center; padding:10px; background:#4CAF50; color:white; }
+#map-container { width:100%; height:calc(100vh - 80px); position:relative; overflow:hidden; }
+svg { width:100%; height:100%; }
+.territory { cursor:pointer; fill:#6cbf84; stroke:#333; stroke-width:2; transition: fill 0.3s; }
+.territory:hover { fill:#8fd99f; }
+.city { cursor:pointer; }
+.city circle { fill:red; stroke:white; stroke-width:2; }
+.tooltip { position:absolute; background:white; border:1px solid #333; padding:5px; border-radius:5px; pointer-events:none; display:none; font-size:12px; }
+#bottom-bar { position:absolute; bottom:0; left:0; width:100%; background:#222; color:white; padding:5px; text-align:center; font-size:14px; }
+#store-panel { position:absolute; top:60px; right:10px; width:220px; background:white; border:1px solid #333; border-radius:8px; padding:10px; display:none; z-index:10; max-height:70%; overflow:auto; }
+button { background:#4CAF50; border:none; padding:5px 8px; margin:2px; border-radius:5px; color:white; font-size:12px; cursor:pointer; }
+.store-icon { font-size:16px; margin-right:4px; }
+
+
